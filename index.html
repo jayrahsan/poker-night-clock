@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Poker night clock</title>
-<meta name="claude:search" content="A poker tournament clock for home games, made to be shown on a TV and controlled from a phone. It shows a countdown inside a large poker chip, the current and next blinds, which chips pay each blind, chip values with colours or photos, average stack and prizes. The host enters a chip set and it builds starting stacks and a blind schedule. A Christmas theme in pine green has string lights, snow and a candy-cane dial, a New Year theme has fireworks over a purple night skyline and a midnight countdown, and a classic theme is deep claret with cream and yellow. Also called a blinds timer.">
+<meta name="claude:search" content="A poker tournament clock for home games, made to be shown on a TV and controlled from a phone. It shows a countdown inside a large poker chip, the current and next blinds, which chips pay each blind, chip values with colours or photos, average stack and prizes. Setup has separate tabs for chips, blinds, prizes and settings. The host enters a chip set and it builds starting stacks and a blind schedule. A Christmas theme in pine green has string lights, snow and a candy-cane dial, a New Year theme has fireworks over a purple night skyline and a midnight countdown, and a classic theme is deep claret with cream and yellow. Also called a blinds timer.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#140927"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poker clock"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
@@ -72,7 +72,12 @@ header button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .step{display:flex;align-items:center;background:var(--deep);border-radius:10px;font-size:15px}.step span{padding:0 10px}
 .quiet header,.quiet #ctl{display:none}.quiet{cursor:none}
 .app.break #blinds{color:var(--hot)}
-#setup{width:100%;max-width:1240px;margin:auto;padding:12px max(16px,3vw) 90px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(24px,4vw,64px);align-items:start}
+#setup{width:100%;max-width:1000px;margin:0 auto;padding:4px max(16px,3vw) 90px}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--deep);border-radius:14px;padding:4px;margin-bottom:28px}
+#tabs button{background:none;padding:8px 4px}#tabs button[aria-current=page]{background:var(--ink);color:var(--bg)}
+.pane{max-width:600px;margin:auto}.widep{max-width:none}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px clamp(24px,4vw,56px);align-items:start}.sub{margin-top:36px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;grid-column:1/-1}.check input{width:24px;flex:none}
+#payout{background:var(--deep);border-radius:14px;padding:6px 16px;margin-top:20px}#payout div{display:flex;justify-content:space-between;padding:10px 0;font-size:18px}#payout div+div{border-top:1px solid var(--line)}#payout b{font-weight:800}
 h2{font-size:30px;line-height:1.1;font-weight:800;margin-bottom:6px}
 .hint{color:var(--dim);margin-bottom:14px}
 .row{display:grid;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -86,11 +91,11 @@ h2{font-size:30px;line-height:1.1;font-weight:800;margin-bottom:6px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 label{font-size:15px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 #build{background:var(--hot);color:var(--deep)}
-#hand{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--deep);border-radius:14px;padding:16px;margin:18px 0}
+#hand{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--deep);border-radius:14px;padding:16px;margin:0 0 16px}
 #hand .chip{width:40px}#hand span{display:flex;align-items:center;gap:6px;font-weight:700}#hand p{width:100%}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--ink);color:var(--deep);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 32px);z-index:5;font-weight:600}
 #toast button{background:var(--bg);color:var(--ink)}
-@media(max-width:760px){#setup{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr);text-align:center}#dial{max-height:38vh}#pay{justify-content:center}#blinds{font-size:17vw}#blinds.long{font-size:12.5vw}header h1{width:100%}#ctl{order:1}#rack{order:2}#stats{order:3}}
 @media(orientation:landscape) and (max-height:520px){
 header{padding:6px max(16px,env(safe-area-inset-left,0px))}header h1{font-size:16px}
@@ -117,12 +122,15 @@ header{padding:6px max(16px,env(safe-area-inset-left,0px))}header h1{font-size:1
 <button id="reset">New game</button></section>
 </main>
 <main id="setup" hidden>
-<section><h2>Your chips</h2><p class="hint">Pick a colour or photograph each chip from above, filling the frame.</p>
+<nav id="tabs" aria-label="Setup"><button data-t="chips">Chips</button><button data-t="blinds">Blinds</button><button data-t="prizes">Prizes</button><button data-t="options">Settings</button></nav>
+<section class="pane" id="p-chips"><h2>Your chips</h2><p class="hint">Pick a colour or photograph each chip from above, filling the frame.</p>
 <div id="chips"></div><div class="acts"><button id="addChip">Add chip</button></div></section>
-<section><h2>Your game</h2><p class="hint">Blinds are built from the chips you own.</p>
-<div class="grid" id="opts"></div><div id="hand"></div><button id="build">Build blinds</button></section>
-<section style="grid-column:1/-1"><h2>Blind schedule</h2><p class="hint" id="len"></p><div id="levels"></div>
+<section class="pane widep" id="p-blinds"><h2>Blinds</h2><p class="hint">Built from the chips you own. Edit any level below.</p>
+<div class="two"><div class="grid" id="opts"></div><div><div id="hand"></div><button id="build">Build blinds</button></div></div>
+<h2 class="sub">Schedule</h2><p class="hint" id="len"></p><div id="levels"></div>
 <div class="acts"><button id="addLevel">Add level</button><button id="addBreak">Add break</button></div></section>
+<section class="pane" id="p-prizes"><h2>Prizes</h2><p class="hint">The pool grows with every entry and rebuy.</p><div class="grid" id="popts"></div><div id="payout"></div></section>
+<section class="pane" id="p-options"><h2>Settings</h2><p class="hint">How the clock looks.</p><div class="grid" id="sopts"></div></section>
 </main></div>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
 <script>{
@@ -152,8 +160,9 @@ function payWith(amt,chips){const c=[...chips].sort((a,b)=>b.value-a.value);
   for(let k=0;k<c.length;k++){let r=amt,o=[];for(const x of c.slice(k)){const q=Math.floor(r/x.value);if(q){o.push([q,x]);r-=q*x.value}}if(!r&&o.length)return o}return null}
 function where(s,c,now){let i=Math.min(c.idx,s.levels.length-1),left=c.running?c.endsAt-now:c.left;
   while(left<=0&&i<s.levels.length-1){i++;left+=s.levels[i].min*60000}return{i,left:Math.max(0,left)}}
+function payouts(s,c){const e=c.entries,pool=Math.round((e+c.rebuys)*s.buyin),pc=[[100],[65,35],[50,30,20],[45,27,18,10]][(s.places||(e<4?1:e<7?2:e<13?3:4))-1],w=pc.map(x=>Math.round(pool*x/100));w[0]+=pool-w.reduce((a,b)=>a+b,0);return{pool,rows:w.map((x,i)=>[['1st','2nd','3rd','4th'][i],pc[i],x])}}
 function normS(d){d=d||{};const s={};OPTS.forEach(([k,,lo,hi])=>s[k]=N(d[k],lo,hi,DEF[k]));s.players=Math.round(s.players);s.every=Math.round(s.every);
-  s.reserve=!!d.reserve;s.bba=!!d.bba;s.theme=['classic','newyear'].includes(d.theme)?d.theme:'christmas';s.cur=typeof d.cur==='string'?d.cur.slice(0,4):'€';
+  s.reserve=!!d.reserve;s.bba=!!d.bba;s.prizes=d.prizes!==false;s.places=Math.round(N(d.places,0,4,0));s.theme=['classic','newyear'].includes(d.theme)?d.theme:'christmas';s.cur=typeof d.cur==='string'?d.cur.slice(0,4):'€';
   s.chips=(Array.isArray(d.chips)?d.chips:[]).slice(0,10).map(c=>({color:/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#cccccc',value:N(c.value,1,1e7,25),qty:Math.round(N(c.qty,0,5000,0)),photo:typeof c.photo==='string'&&/^(data:image\/jpeg;base64,)?[\w+\/=.-]+$/.test(c.photo)?c.photo:''}));
   if(!s.chips.length)s.chips=copy(DEF.chips);
   s.levels=(Array.isArray(d.levels)?d.levels:[]).slice(0,100).map(l=>l.brk?{brk:true,min:N(l.min,1,120,10)}:{sb:N(l.sb,0,1e9,25),bb:N(l.bb,0,1e9,50),ante:N(l.ante,0,1e9,0),min:N(l.min,1,120,15)});
@@ -172,7 +181,7 @@ async function put(k,v){
 const saveS=()=>{put('setup',S);paint(true)},saveC=()=>{C.fresh=false;put('clock',C);paint(true)};
 function goLocal(){if(mode!=='wait')return;mode='local';try{const a=JSON.parse(localStorage.getItem('pnc-setup')),b=JSON.parse(localStorage.getItem('pnc-clock'));if(a)S=normS(a);C=normC(b,S)}catch{}$('sync').textContent='Saved on this phone';ready()}
 function ready(){lock(false);drawSetup();paint(true)}
-function lock(b){document.querySelectorAll('#ctl button,#setup button,#setup input,#setup select').forEach(e=>e.disabled=b)}
+function lock(b){document.querySelectorAll('#ctl button,#setup button:not([data-t]),#setup input,#setup select').forEach(e=>e.disabled=b)}
 async function boot(){
   if(!window.claude?.use)return goLocal();
   const slow=setTimeout(()=>{if(mode==='wait')toast('Still connecting to saved games.',goLocal,'Use this device only')},10000);
@@ -223,18 +232,23 @@ function paint(force){
   if(up.length)h+=`<div><b>Trade in</b>${up.map(chip).join('')} for bigger chips</div>`;$('pay').innerHTML=h;
   $('next').innerHTML=nx?`Next <b>${name(nx)}</b>`:'Final level';
   $('rack').innerHTML=[...here].sort((a,b)=>a.value-b.value).map(c=>`<figure>${chip(c)}${f(c.value)}</figure>`).join('');
-  const buys=C.entries+C.rebuys,pool=buys*S.buyin,tot=stackOf(S)*buys,e=C.entries,pc=e<4?[100]:e<7?[65,35]:e<13?[50,30,20]:[45,27,18,10];
+  const buys=C.entries+C.rebuys,tot=stackOf(S)*buys,e=C.entries,pz=payouts(S,C);
   let b=0;for(let j=p.i+1;j<S.levels.length&&!S.levels[j].brk;j++)b=j;const hasB=!l.brk&&S.levels.slice(p.i+1).some(x=>x.brk);
   const st=[['Players',C.left_+' of '+e],['Average stack',f(Math.round(tot/C.left_))]];if(C.rebuys)st.push(['Rebuys',C.rebuys]);
   if(eve)st.push(['Midnight in',mm>=60?Math.floor(mm/60)+' h '+mm%60+' min':mm+' min']);
   if(hasB)st.push(['Next break','after level '+num(b||p.i)]);
-  if(pool){let sum=0;const w=pc.map((x,i)=>{const y=Math.round(pool*x/100);sum+=y;return y});w[0]+=Math.round(pool)-sum;st.push(['Prize pool',S.cur+f(pool)]);w.forEach((x,i)=>st.push([['1st','2nd','3rd','4th'][i],S.cur+f(x)]))}
+  if(pz.pool&&S.prizes){st.push(['Prize pool',S.cur+f(pz.pool)]);pz.rows.forEach(([t,,x])=>st.push([t,S.cur+f(x)]))}
+  drawPrizes();
   $('stats').innerHTML=st.map(([k,v])=>`<div>${k}<b>${esc(v)}</b></div>`).join('')}
+function drawPrizes(){const z=payouts(S,C);$('payout').innerHTML=[['Prize pool','',z.pool],...z.rows].map(([t,q,x])=>`<div><span>${t}${q?`, ${q}%`:''}</span><b>${esc(S.cur+f(x))}</b></div>`).join('')}
 function drawInfo(){const q=handout(S);$('hand').innerHTML=`<p>Each player starts with <b>${f(stackOf(S))}</b></p>`+S.chips.map((c,i)=>q[i]?`<span>${q[i]} × ${chip(c)}</span>`:'').join('');
   const m=S.levels.reduce((a,l)=>a+l.min,0);$('len').textContent=`${num(S.levels.length)} levels, ${Math.floor(m/60)} h ${Math.round(m%60)} min if every level is played. Includes a few spare levels at the end.`}
 function drawSetup(){
   $('chips').innerHTML='<div class="row cr head"><span></span><span>Colour</span><span>Value</span><span>How many</span></div>'+S.chips.map((c,i)=>`<div class="row cr">${chip(c)}<input type="color" id="c${i}-color" aria-label="Colour" value="${c.color}"><input type="number" inputmode="numeric" id="c${i}-value" aria-label="Value" min="1" value="${c.value}"><input type="number" inputmode="numeric" id="c${i}-qty" aria-label="How many" min="0" value="${c.qty}"><button data-dc="${i}" aria-label="Delete chip">×</button><label class="file">${c.photo?'Replace photo':'Add photo'}<input type="file" accept="image/*" id="c${i}-photo"></label>${c.photo?`<button data-dp="${i}" style="grid-column:3/6;justify-self:start;padding:8px 14px">Remove photo</button>`:''}</div>`).join('');
-  $('opts').innerHTML=OPTS.map(([k,t,lo,hi])=>`<label>${t}<input type="number" inputmode="decimal" step="any" id="o-${k}" min="${lo}" max="${hi}" value="${S[k]}"></label>`).join('')+`<label>Currency<input id="o-cur" maxlength="4" value="${esc(S.cur)}"></label><label>Theme<select id="o-theme">${[["christmas","Christmas"],["newyear","New Year"],["classic","Classic"]].map(([v,t])=>`<option value="${v}" ${S.theme===v?"selected":""}>${t}</option>`).join("")}</select></label>`+[['reserve','Keep a quarter of chips for rebuys'],['bba','Big blind ante from level 4']].map(([k,t])=>`<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="o-${k}" style="width:24px;flex:none" ${S[k]?'checked':''}>${t}</label>`).join('');
+  const num1=([k,t,lo,hi])=>`<label>${t}<input type="number" inputmode="decimal" step="any" id="o-${k}" min="${lo}" max="${hi}" value="${S[k]}"></label>`,tick=(k,t)=>`<label class="check"><input type="checkbox" id="o-${k}" ${S[k]?'checked':''}>${t}</label>`,pick=(k,t,o)=>`<label>${t}<select id="o-${k}">${o.map(([v,n])=>`<option value="${v}" ${String(S[k])===String(v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
+  $('opts').innerHTML=OPTS.filter(o=>o[0]!=='buyin').map(num1).join('')+tick('reserve','Keep a quarter of chips for rebuys')+tick('bba','Big blind ante from level 4');
+  $('popts').innerHTML=num1(OPTS.find(o=>o[0]==='buyin'))+`<label>Currency<input id="o-cur" maxlength="4" value="${esc(S.cur)}"></label>`+pick('places','Places paid',[[0,'Automatic'],[1,'1'],[2,'2'],[3,'3'],[4,'4']])+tick('prizes','Show prizes on the table screen');
+  $('sopts').innerHTML=pick('theme','Theme',[['christmas','Christmas'],['newyear','New Year'],['classic','Classic']]);drawPrizes();
   let n=0;$('levels').innerHTML='<div class="row lr head"><span></span><span>Small</span><span>Big</span><span>Ante</span><span>Minutes</span></div>'+S.levels.map((l,i)=>`<div class="row lr"><span>${l.brk?'':++n}</span>${l.brk?'<span class="brk">Break</span>':['sb','bb','ante'].map((k,x)=>`<input type="number" inputmode="numeric" id="l${i}-${k}" aria-label="${['Small blind','Big blind','Ante'][x]}" min="0" value="${l[k]}">`).join('')}<input type="number" inputmode="numeric" id="l${i}-min" aria-label="Minutes" min="1" value="${l.min}"><button data-dl="${i}" aria-label="Delete row">×</button></div>`).join('');
   drawInfo();if(mode==='wait')lock(true)}
 // ---- actions
@@ -307,8 +321,10 @@ function wake(){$('app').classList.remove('quiet');clearTimeout(q);if(tv)q=setTi
 for(const x of['pointermove','pointerdown','keydown'])addEventListener(x,wake);let wasFull=false;document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement;if(wasFull&&!f&&tv)setTv(false);wasFull=f});
 addEventListener('keydown',e=>{if(mode==='wait'||$('table').hidden||e.target.closest?.('button,input'))return;if(e.key===' '){e.preventDefault();toggle()}if(e.key==='ArrowRight')jump(1);if(e.key==='ArrowLeft')jump(-1)});
 function show(v){for(const[a,b]of[['table','toTable'],['setup','toSetup']]){$(a).hidden=a!==v;$(b).setAttribute('aria-pressed',a===v)}scrollTo(0,0)}
-const route=()=>show(location.hash==='#chips'?'setup':'table');addEventListener('hashchange',route);
-$('toTable').onclick=()=>{location.hash='table';show('table')};$('toSetup').onclick=()=>{location.hash='chips';show('setup')};
+const TABS=['chips','blinds','prizes','options'];let tab='chips';
+function openTab(t){tab=t;for(const x of TABS)$('p-'+x).hidden=x!==t;$('tabs').querySelectorAll('button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));show('setup')}
+const route=()=>{const t=location.hash.slice(1);TABS.includes(t)?openTab(t):show('table')};$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){location.hash=t;openTab(t)}};addEventListener('hashchange',route);
+$('toTable').onclick=()=>{location.hash='table';show('table')};$('toSetup').onclick=()=>{location.hash=tab;openTab(tab)};
 window.pnc={build,outs,payWith,where,normS,stackOf,get S(){return S}};
 drawSetup();lock(true);route();paint(true);setInterval(paint,250);requestAnimationFrame(frame);boot();
 }</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
